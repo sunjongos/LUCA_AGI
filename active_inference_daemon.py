@@ -13,33 +13,18 @@ sys.stdout.reconfigure(encoding='utf-8')
 # Telegram 설정
 load_dotenv(r"C:\Users\USER\Desktop\AIagent_antigravity\.env")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-TELEGRAM_CHAT_ID = None
-
-def get_chat_id():
-    global TELEGRAM_CHAT_ID
-    if TELEGRAM_CHAT_ID:
-        return TELEGRAM_CHAT_ID
-    try:
-        url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/getUpdates"
-        resp = requests.get(url, timeout=5).json()
-        if resp.get("ok") and resp["result"]:
-            TELEGRAM_CHAT_ID = resp["result"][-1]["message"]["chat"]["id"]
-            return TELEGRAM_CHAT_ID
-    except Exception:
-        pass
-    return None
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 def send_telegram(message):
-    chat_id = get_chat_id()
-    if chat_id:
+    if TELEGRAM_CHAT_ID:
         try:
             url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-            requests.post(url, json={'chat_id': chat_id, 'text': message}, timeout=5)
+            requests.post(url, json={'chat_id': TELEGRAM_CHAT_ID, 'text': message}, timeout=5)
             print(f"🚀 [Telegram] 대표님께 보고 완료!")
         except Exception as e:
             print(f"⚠️ 텔레그램 전송 실패: {e}")
     else:
-        print("⚠️ 텔레그램 Chat ID 획득 대기 중... (봇에게 아무 메시지나 보내주세요)")
+        print("⚠️ 텔레그램 Chat ID가 설정되지 않았습니다.")
 
 def scrape_hospital_environment():
     """
